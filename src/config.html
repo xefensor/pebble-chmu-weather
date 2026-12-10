@@ -9,6 +9,7 @@
 :root{color-scheme:light;--page:#f3f6fa;--card:#fff;--ink:#192b3d;--muted:#586b7d;--line:#dfe7ef;--blue:#175b98;--field:#f6f9fc;--soft:#eaf3fb;--warning:#855000;--warning-bg:#fff5df;--error:#a42c38;--focus:#267bbd;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#121b25;--card:#1c2937;--ink:#f0f5fa;--muted:#b4c3d2;--line:#354657;--blue:#9acbff;--field:#14212e;--soft:#213b52;--warning:#ffd18c;--warning-bg:#3b3020;--error:#ffb4bb;--focus:#9acbff}}
 [data-build-variant]:not([data-build-variant="personal"]) .personal-only{display:none!important}*{box-sizing:border-box}body{max-width:620px;margin:0 auto;padding:24px 16px 32px;background:var(--page);color:var(--ink);overflow-wrap:anywhere}h1,h2,h3,p{margin:0}h1{font-size:29px;line-height:1.2;letter-spacing:-.6px}h2{font-size:18px;line-height:1.35}h3{font-size:16px;line-height:1.35}.header{display:flex;align-items:flex-start;gap:12px;margin:0 2px 22px}.brand-icon{width:42px;height:42px;flex-shrink:0;color:var(--blue);margin-top:4px}.tag{font-size:11px;line-height:1.5;font-weight:750;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:4px}.intro{font-size:14px;color:var(--muted);margin-top:8px;max-width:410px}.card,.location{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin:0 0 16px;min-width:0}.card>h2{margin-bottom:6px}.hint{font-size:13px;line-height:1.5;color:var(--muted)}.card-title{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}.card-title>div{min-width:0}.card-title h2{margin-bottom:4px}.status-wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px}#status{font-size:14px;color:var(--muted);min-width:0}#status[role=alert]{color:var(--error)}button,select,input{font:inherit}button,select{min-height:44px;border-radius:10px}button{border:1px solid transparent;background:var(--blue);color:var(--card);padding:10px 15px;font-size:14px;font-weight:700;cursor:pointer;line-height:1.3}button:disabled{opacity:.55;cursor:wait}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}#refresh{flex-shrink:0;min-width:104px}.empty{padding:16px 0 0;margin-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}.empty:empty{display:none}.places-hint{margin-top:8px}.location-pending .badge{max-width:none}#locations{margin-top:14px}#locations:empty{margin:0}.location:last-child{margin-bottom:0}.location{background:var(--field);padding:16px;border-radius:12px}.location-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.location-head h3{font-size:17px;flex:1;min-width:0;overflow-wrap:anywhere}.badge{display:inline-block;flex-shrink:0;max-width:48%;border-radius:6px;padding:4px 7px;font-size:11px;line-height:1.35;font-weight:750;background:var(--soft);color:var(--blue)}.badge-warning{color:var(--warning);background:var(--warning-bg)}.reading{font-size:38px;line-height:1.15;font-weight:750;letter-spacing:-1px;margin:12px 0 4px}.observation{font-size:13px;color:var(--muted)}.note{margin-top:10px;padding:9px 11px;border-radius:8px;background:var(--soft);color:var(--blue);font-size:13px;line-height:1.45}.note-warning{background:var(--warning-bg);color:var(--warning)}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:16px 0}.metric{min-width:0}.metric-label{font-size:12px;color:var(--muted);display:block}.metric-value{font-size:20px;line-height:1.35;font-weight:700;display:block;margin-top:2px}.metric-source{display:block;font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px}.station-control{margin-top:14px}.station-control>label{display:block;font-size:14px;font-weight:650;margin-bottom:6px}select{display:block;width:100%;max-width:100%;min-width:0;border:1px solid var(--line);padding:10px 30px 10px 11px;background:var(--card);color:var(--ink);font-size:16px;line-height:1.4;text-overflow:ellipsis}.station-control .hint{margin-top:6px}.setting{padding:15px 0;border-bottom:1px solid var(--line)}.setting:last-child{border-bottom:0;padding-bottom:0}.toggle-label{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;min-height:44px;font-size:15px;font-weight:650}.toggle-label span{min-width:0}.toggle-label input{width:22px;height:22px;flex-shrink:0;accent-color:var(--blue);margin:0}.setting>.hint{margin-top:6px}.select-label{display:block;font-size:15px;font-weight:650;margin-bottom:8px}.setting .note{margin-top:8px}details{border-top:1px solid var(--line);margin-top:14px;padding-top:2px}summary{font-size:14px;font-weight:650;color:var(--blue);cursor:pointer;min-height:44px;padding:12px 2px;list-style-position:outside;margin-left:17px}details[open]>summary{padding-bottom:8px}details p{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 9px}.detail-list{margin:0;padding:0}.detail-list>div{margin:0 0 11px}.detail-list dt{font-size:11px;font-weight:650;color:var(--muted);margin-bottom:2px}.detail-list dd{font-size:13px;line-height:1.5;margin:0;color:var(--ink);word-break:break-word}.help-card details:first-of-type{border-top:0;margin-top:0}.help-card details:last-child{margin-bottom:0}.footer{padding:0 3px;color:var(--muted)}.footer p{font-size:12px;line-height:1.6}.links{display:flex;gap:4px 16px;flex-wrap:wrap;margin-top:8px}.links button{padding:9px 0;border:0;border-radius:0;min-height:44px;background:none;color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-size:13px;font-weight:650}#version{margin-top:8px;font-size:11px}.busy{opacity:.85}@media(max-width:359px){body{padding:20px 12px 26px}.card{padding:15px}.location{padding:13px}.header{gap:9px}.brand-icon{width:35px;height:35px}h1{font-size:27px}.status-wrap{align-items:flex-start;flex-direction:column;gap:10px}#refresh{width:100%}.badge{max-width:46%}.reading{font-size:36px}}
+.station-active{font-weight:600;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -54,6 +55,10 @@
       tag:'Neoficiální plugin pro Pebble',intro:'Měření v okolí. Místní předpověď. Vaše místa z Pebble.',readingsTitle:'Poslední načtené údaje',readingsHint:'Údaje zachovávají původní čas měření a aktualizace zdroje.',placesHint:'Místa a jednotky se přebírají z nastavení počasí v Pebble. Níže pro každé místo vyberete měřicí stanici.',refreshNeeded:'Obnovte data',pendingReading:'Nastavení je uloženo. Údaj pro toto místo načtete obnovením dat.',connecting:'Připojování k aplikaci Pebble…',refresh:'Obnovit data',refreshing:'Obnovování…',sourcesTitle:'Zdroje předpovědi',sourcesHint:'Změny se ukládají automaticky. Nové údaje načtete obnovením.',appData:'Celodenní předpovědi ČHMÚ',appDataHint:'Celodenní rozpětí a počasí na první tři dny, včetně již uplynulých hodin dneška.',complete:'Doplnit údaji Open-Meteo',completeHint:'Přidá pravděpodobnost srážek, chybějící údaje a další místní předpovědi až na sedm dní.',uvSource:'Zdroj UV',uvChmu:'ČHMÚ — poledne při jasné obloze',uvMeteo:'Open-Meteo — předpověď maxima',uvOff:'Skrýt UV',sourceDetails:'Jak tyto zdroje fungují',primarySources:'Přednost mají měření ČHMÚ a dostupné předpovědi ALADIN. Open-Meteo doplňuje chybějící údaje pouze při zapnutém doplňování. Ani jeden údaj UV není okamžité měření.',independentSources:'UV z ČHMÚ je nezávislé na přepínači celodenní předpovědi. Chcete-li zastavit požadavky na službu aplikace ČHMÚ, vypněte celodenní předpovědi a zvolte Open-Meteo nebo Skrýt UV.',sourcePrivacy:'Služba aplikace ČHMÚ obdrží souřadnice blízkého předpovědního místa a náhodné ID vytvořené pro tuto instalaci pluginu. Open-Meteo obdrží souřadnice předpovědního místa. Osobní přihlášení není potřeba.',sourceSwitch:'Vypnutí zdroje vyloučí i jeho uložené údaje. Již odeslaný požadavek může doběhnout; počasí uložené v Pebble nebo jiném ciferníku se tím neodstraní.',helpTitle:'Nastavení a nápověda',setupTitle:'Použití s Pebble',setup:'V aplikaci Pebble otevřete Nastavení → Počasí → Poskytovatel počasí a vyberte ČHMÚ Weather. Automaticky se použijí uložená místa a jednotky.',directSetup:'U ciferníků s vlastním výběrem zdroje zvolte ČHMÚ Weather přímo v nich. Pokrytí se řídí blízkými českými předpovědními místy; mimo ně může Pebble použít vlastní náhradní zdroj.',meaningTitle:'Měření a předpovědi',meaning:'Plugin upřednostní měření stanice mladší než jednu hodinu a zachová jeho původní čas. Jinak použije předpověď; v přímých údajích pluginu je takový odhad označen znakem ~.',otherFields:'Vlhkost a vítr mají přednost ze stejné stanice a času jako teplota. Chybějící údaje a budoucí hodiny používají předpověď. Pocitová teplota je vypočtený odhad ve stínu a časy slunce se počítají místně.',nativeWeather:'Jako poskytovatel počasí pro Pebble plugin dodává údaje i do aplikace Počasí v hodinkách a na časovou osu. Každé obnovení vloží čerstvé měření do aktuální hodinové položky. Pebble řídí čas importu a může vynechat značky odhadu nebo podrobnosti o zdroji.',localTimes:'Časy na této stránce používají časové pásmo telefonu. Stažení dat neomlazuje měření.',attribution:'Meteorologická data: Český hydrometeorologický ústav (ČHMÚ) a při zapnutí také Open-Meteo. Plugin je nezávislý na těchto poskytovatelích i Core Devices. Bez analytiky a serveru provozovaného vývojářem.',sourceLink:'Zdroj, soukromí a nápověda',providerLink:'Web ČHMÚ',uvHidden:'UV je skryto. Ostatní počasí se nemění.',uvNeedsCompletion:'Pro předpověď UV z Open-Meteo zapněte doplňování jeho údaji.',uvUsesChmu:'Předpověď na poledne při jasné obloze, nezávislá na celodenní předpovědi. Zapnuté Open-Meteo může doplnit chybějící UV.',uvUsesMeteo:'Předpověď denního maxima se zohledněním oblačnosti. Celodenní předpovědi ČHMÚ zůstávají nezávislé.',connected:'Připojeno k Pebble · {count} míst',connectedOne:'Připojeno k Pebble · 1 místo',connectedFew:'Připojeno k Pebble · {count} místa',noReadings:'Zatím nejsou načtené údaje.',empty:'Obnovte data pro načtení uložených míst z Pebble. Pokud se nezobrazí, zkontrolujte místa pro počasí a oprávnění zdrojů v Pebble.',saved:'Změny jsou uloženy. Nové údaje načtete obnovením.',working:'Ukládání změn…',loading:'Načítání zdrojů počasí…',unreachable:'Plugin se nepodařilo kontaktovat.',invalidReply:'Aplikace Pebble vrátila neplatnou odpověď.',openInPebble:'Otevřete tuto stránku nastavení z aplikace Pebble.',measured:'Měření',forecast:'Odhad z předpovědi',savedMeasurement:'Uložené měření',unavailable:'Nedostupné',measuredAt:'Měřeno na stanici {station}',observation:'Měření {time} · stáří {age}',sample:'Poslední vzorek stanice: {time}',snapshotOld:'Toto uložené měření je starší než hodinu. Aktuální údaj ověříte obnovením.',missingReading:'Není načtena použitelná teplota. Obnovte data a zkontrolujte podrobnosti o zdroji.',humidity:'Vlhkost',wind:'Vítr',feelsLike:'Pocitově',shadeEstimate:'Vypočteno pro stín',uvForecast:'Předpověď UV',chmuNoon:'ČHMÚ · poledne při jasné obloze',meteoPeak:'Open-Meteo · denní maximum',rain:'Pravděpodobnost srážek',forecastDays:'Dny předpovědi',station:'Teplotní stanice',stationFor:'Teplotní stanice pro {name}',automatic:'Automaticky z okolí',savedStation:'Uložená stanice — mimo nynější pokrytí',stationHint:'Automatika zkouší blízké stanice v podobné nadmořské výšce. Ruční volba zůstává pevná.',technical:'Podrobnosti o zdrojích',temperatureOrigin:'Zdroj teploty',stationStatus:'Stav stanice',stationReason:'Vysvětlení výběru stanice',observationTime:'Čas měření',latestSample:'Poslední vzorek stanice',measurementAge:'Stáří měření',stationDownloaded:'Stažení dat stanic',humidityOrigin:'Zdroj vlhkosti',windOrigin:'Zdroj větru',feelsOrigin:'Výpočet pocitové teploty',uvOrigin:'Zdroj UV',uvReason:'Stav UV',uvUpdated:'Aktualizace zdroje / stažení UV',dailyUpdated:'Aktualizace celodenního ALADINu',appChecked:'Poslední kontrola dat aplikace ČHMÚ',appStatus:'Stav celodenní předpovědi',retained:'Starší hodinové předpovědi ALADIN',retainedValue:'{count} uchovaných hodin; jde o předpovědi, nikoli měření',partialRange:'Dnešní minimum a maximum zahrnují jen dostupné hodiny, nikoli celý den.',supplemental:'Doplňkový zdroj předpovědi',distance:'ve vzdálenosti {distance} km',version:'Verze {version}',personalBuild:'Osobní sestavení',failedConfirmation:'Změnu se nepodařilo potvrdit. Zobrazují se poslední potvrzená nastavení.',saveFailed:'Pebble nemohlo uložit nastavení. Zkontrolujte volné místo a zkuste to znovu.'
     }
   };
+  languages.en.activeStation='Active station: {station}';
+  languages.cs.activeStation='Použitá stanice: {station}';
+  languages.en.noFreshStation='No fresh measurement from nearby stations.';
+  languages.cs.noFreshStation='Z okolních stanic není k dispozici čerstvé měření.';
   if(personalBuild){
     languages.en.tag='Personal build · unofficial Pebble plugin';
     languages.cs.tag='Osobní sestavení · neoficiální plugin pro Pebble';
@@ -99,17 +104,40 @@
   function call(message){return Promise.resolve().then(function(){if(typeof Pebble==='undefined'||typeof Pebble.sendMessage!=='function')throw new Error(t('openInPebble'));return Pebble.sendMessage('plugin',message);}).then(function(state){if(!state||typeof state!=='object'||Array.isArray(state))throw new Error(t('invalidReply'));if(state.error)throw new Error(state.error.message||String(state.error));if(!state.settings||typeof state.settings!=='object'||Array.isArray(state.settings)||!Array.isArray(state.locations))throw new Error(t('invalidReply'));return state;});}
   function detail(list,label,value){if(!present(value))return;var row=node('div');row.appendChild(node('dt',t(label)));row.appendChild(node('dd',value));list.appendChild(row);}
   function metric(grid,label,value,source){if(!present(value))return;var cell=node('div',null,'metric');cell.appendChild(node('span',t(label),'metric-label'));cell.appendChild(node('span',value,'metric-value'));if(source)cell.appendChild(node('span',source,'metric-source'));grid.appendChild(cell);}
+  // Keep the user's expanded source details when rebuilding a saved city.
+  // Remember by location ID, not array index (other locations can move).
+  var expandedSources=Object.create(null), renderedLocations=null;
   function render(state){
-    root.replaceChildren();
-    var readings=Array.isArray(state.locations)?state.locations:[],settings=state.settings||{};
+    var readings=state.locations,settings=state.settings;
     complete.checked=settings.completeWeather!==false;appData.checked=personalBuild&&settings.appData!==false;var uvChoices=personalBuild?['chmu','open-meteo','off']:['open-meteo','off'];uvSource.value=uvChoices.indexOf(settings.uvSource)>=0?settings.uvSource:personalBuild?'chmu':complete.checked?'open-meteo':'off';
     var uvNeedsCompletion=uvSource.value==='open-meteo'&&!complete.checked,uvHint=document.getElementById('uv-hint');
     uvHint.textContent=t(uvSource.value==='off'?'uvHidden':uvNeedsCompletion?'uvNeedsCompletion':uvSource.value==='chmu'?'uvUsesChmu':'uvUsesMeteo');uvHint.classList.toggle('note',uvNeedsCompletion);uvHint.classList.toggle('note-warning',uvNeedsCompletion);
     setStatus(state.refreshError||t(readings.length===1?'connectedOne':readings.length?(lang==='cs'&&readings.length<5?'connectedFew':'connected'):'noReadings',{count:readings.length}),!!state.refreshError);
     empty.textContent=readings.length||pendingLocations.length?'':t('empty');
     document.getElementById('version').textContent=versionText(state.version||'1.0.4');
+    // Identical bridge snapshots should not replace interactive DOM. Include
+    // displayed minutes so a cached reading can still age on a new render.
+    var ages=readings.map(sampleAge);
+    var locationKey=JSON.stringify([pendingLocations,readings.map(function(place,index){
+      return [Object.assign({},place,{measurementAgeSec:ages[index]===null?null:Math.floor(ages[index]/60)}),
+        settings.stations&&settings.stations[place.id]||''];
+    })]);
+    if(locationKey===renderedLocations){
+      // A rejected save can leave the visible select in an unconfirmed state
+      // even though the last confirmed settings and weather have not changed.
+      Array.prototype.forEach.call(root.querySelectorAll('select[data-location-id]'),function(select){
+        var selected=settings.stations&&settings.stations[select.getAttribute('data-location-id')]||'';
+        if(select.value!==selected)select.value=selected;
+      });
+      return;
+    }
+    renderedLocations=locationKey;
+    Array.prototype.forEach.call(root.querySelectorAll('.source-details'),function(details){
+      expandedSources[details.getAttribute('data-detail-location-id')]=details.open;
+    });
+    root.replaceChildren();
     readings.forEach(function(place,index){
-      var hasReading=present(place.temperature)&&place.temperature!=='--',seconds=sampleAge(place),old=!place.isForecast&&seconds!==null&&seconds>=3600;
+      var hasReading=present(place.temperature)&&place.temperature!=='--',seconds=ages[index],old=!place.isForecast&&seconds!==null&&seconds>=3600;
       var card=node('article',null,'location'),head=node('div',null,'location-head');head.appendChild(node('h3',place.name||'--'));
       head.appendChild(node('span',t(!hasReading?'unavailable':place.isForecast?'forecast':old?'savedMeasurement':'measured'),'badge'+(!hasReading||place.isForecast||old?' badge-warning':'')));card.appendChild(head);
       card.appendChild(node('p',hasReading?place.temperature:'--','reading'));
@@ -130,8 +158,17 @@
       var chosen=settings.stations&&settings.stations[place.id]||'';
       if(chosen&&!eligible.some(function(station){return station.id===chosen;})){var unavailable=node('option',t('savedStation'));unavailable.value=chosen;unavailable.disabled=true;select.appendChild(unavailable);}
       select.value=chosen;select.disabled=!ready||busy;select.onchange=function(){update({type:'setStation',locationId:place.id,stationId:select.value},'saved','working');};
-      control.appendChild(label);control.appendChild(select);control.appendChild(node('p',t('stationHint'),'hint'));card.appendChild(control);
-      var details=node('details',null,'source-details');details.appendChild(node('summary',t('technical')));var list=node('dl',null,'detail-list');
+      control.appendChild(label);control.appendChild(select);
+      var hint=node('p',t('stationHint'),'hint');hint.id=select.id+'-hint';
+      var descriptions=[hint.id];
+      if(!chosen){
+        var activeStation=node('p',hasReading&&!place.isForecast&&!old&&place.observedAt&&place.station?
+          t('activeStation',{station:place.station}):t('noFreshStation'),'hint station-active');
+        activeStation.id=select.id+'-active';descriptions.unshift(activeStation.id);control.appendChild(activeStation);
+      }
+      select.setAttribute('aria-describedby',descriptions.join(' '));
+      control.appendChild(hint);card.appendChild(control);
+      var details=node('details',null,'source-details');details.setAttribute('data-detail-location-id',String(place.id));details.open=!!expandedSources[place.id];details.appendChild(node('summary',t('technical')));var list=node('dl',null,'detail-list');
       detail(list,'temperatureOrigin',place.temperatureSource);detail(list,'stationStatus',place.stationStatus);detail(list,'stationReason',place.stationReason);
       if(place.observedAt)detail(list,'observationTime',time(place.observedAt));if(place.latestSampleAt)detail(list,'latestSample',(place.latestSampleStationName?place.latestSampleStationName+' · ':'')+time(place.latestSampleAt));if(seconds!==null)detail(list,'measurementAge',age(seconds));if(place.lastSuccessfulFetch)detail(list,'stationDownloaded',time(place.lastSuccessfulFetch));
       detail(list,'humidityOrigin',place.humiditySource);detail(list,'windOrigin',place.windSource);detail(list,'feelsOrigin',place.feelsLikeSource);detail(list,'uvOrigin',place.uvSource);detail(list,'uvReason',place.uvReason);if(place.uvUpdatedAt)detail(list,'uvUpdated',time(place.uvUpdatedAt));if(personalBuild){if(place.appForecastUpdatedAt)detail(list,'dailyUpdated',time(place.appForecastUpdatedAt));if(place.appDataLastChecked)detail(list,'appChecked',time(place.appDataLastChecked));detail(list,'appStatus',place.appDataStatus);}if(place.retainedForecastHours)detail(list,'retained',t('retainedValue',{count:place.retainedForecastHours}));detail(list,'supplemental',place.supplementalSource);if(typeof place.distanceKm==='number')detail(list,'station',t('distance',{distance:place.distanceKm}));
@@ -147,11 +184,55 @@
     if(type==='setStation'||type==='setCompleteWeather'||type==='setUVSource'||type==='setAppData')candidates=candidates.concat(previous&&previous.locations||[]);
     pendingLocations=candidates.filter(function(place){var id=String(place.id);if(loaded[id]||seen[id])return false;seen[id]=true;return true;}).map(function(place){return{id:place.id,name:place.name};});
   }
+  function focusByLocation(selector,attribute,location){
+    var nodes=root.querySelectorAll(selector);
+    for(var i=0;i<nodes.length;i++){
+      if(nodes[i].getAttribute(attribute)===location)return nodes[i];
+    }
+    return null;
+  }
   function update(message,success,loading){
     if(!ready||busy||(!lastState&&message.type!=='getState'&&message.type!=='refresh'))return;
     var active=document.activeElement,focusId=active&&active.id,focusPlace=active&&active.getAttribute('data-location-id'),request=++sequence;
+    var detailPlace=null;
+    function renderReply(state){
+      // A weather update can rebuild a city card while its source details
+      // have keyboard focus. Identify it by saved location, not array index.
+      var focused=document.activeElement,parent=focused&&focused.parentElement;
+      if(focused&&focused.tagName==='SUMMARY'&&parent&&parent.classList.contains('source-details')){
+        detailPlace=parent.getAttribute('data-detail-location-id');
+      }
+      render(state);
+    }
     setBusy(true,message.type);setStatus(t(loading||'working'),false);
-    call(message).then(function(state){if(request!==sequence)return;trackPendingLocations(lastState,state,message.type);lastState=JSON.parse(JSON.stringify(state));render(state);if(success&&!state.refreshError)setStatus(t(success),false);},function(error){if(request!==sequence)return;if(lastState)render(lastState);var prefix=message.type==='getState'||message.type==='refresh'?'':t('failedConfirmation')+' ';var messageText=error&&error.message||t('unreachable');if(messageText==='Pebble could not save settings. Check available storage and try again.')messageText=t('saveFailed');setStatus(prefix+messageText,true);}).finally(function(){if(request!==sequence)return;setBusy(false);var target=focusId&&document.getElementById(focusId);if(focusPlace!==null&&focusPlace!==undefined){Array.prototype.forEach.call(root.querySelectorAll('select'),function(select){if(select.getAttribute('data-location-id')===focusPlace)target=select;});}if((!target||!document.documentElement.contains(target))&&focusPlace!==null&&focusPlace!==undefined)target=refresh;if(target&&!target.disabled&&document.documentElement.contains(target))target.focus({preventScroll:true});});
+    call(message).then(function(state){
+      if(request!==sequence)return;
+      trackPendingLocations(lastState,state,message.type);
+      lastState=JSON.parse(JSON.stringify(state));renderReply(state);
+      if(success&&!state.refreshError)setStatus(t(success),false);
+    },function(error){
+      if(request!==sequence)return;
+      if(lastState)renderReply(lastState);
+      var prefix=message.type==='getState'||message.type==='refresh'?'':t('failedConfirmation')+' ';
+      var messageText=error&&error.message||t('unreachable');
+      if(messageText==='Pebble could not save settings. Check available storage and try again.')messageText=t('saveFailed');
+      setStatus(prefix+messageText,true);
+    }).finally(function(){
+      if(request!==sequence)return;
+      setBusy(false);
+      // Restore focus only if the page lost it; never interrupt someone who
+      // moved to another still-available control while the phone was working.
+      var focused=document.activeElement;
+      if(focused&&focused!==document.body&&focused!==document.documentElement)return;
+      var target=focusId&&document.getElementById(focusId);
+      if(detailPlace!==null){
+        var details=focusByLocation('.source-details','data-detail-location-id',detailPlace);
+        target=details?details.querySelector('summary'):refresh;
+      }else if(focusPlace!==null&&focusPlace!==undefined){
+        target=focusByLocation('select[data-location-id]','data-location-id',focusPlace)||refresh;
+      }
+      if(target&&!target.disabled&&document.documentElement.contains(target))target.focus({preventScroll:true});
+    });
   }
   refresh.onclick=function(){update({type:'refresh'},null,'loading');};complete.onchange=function(){update({type:'setCompleteWeather',enabled:complete.checked},'saved','working');};appData.onchange=function(){if(personalBuild)update({type:'setAppData',enabled:appData.checked},'saved','working');};uvSource.onchange=function(){update({type:'setUVSource',source:uvSource.value},'saved','working');};
   function open(url){if(typeof Pebble!=='undefined'&&typeof Pebble.openUrl==='function')Pebble.openUrl(url);else setStatus(t('openInPebble'),true);}

@@ -10,7 +10,8 @@ var parseAppWeather = require('./app-weather').parseWeather;
 var parseStationObservation = require('./station-observation').parseObservation;
 var httpCache = require('./http-cache');
 var createHistory = require('./forecast-history').createHistory;
-var buildInstance = require('./envelope').buildInstance;
+var envelope = require('./envelope');
+var buildInstance = envelope.buildInstance;
 var VERSION = typeof __CHMU_VERSION__ !== 'undefined' ? __CHMU_VERSION__ : require('../../package.json').version;
 var REFRESH = 30 * 60000;
 var MAX_FORECAST_AGE = 6 * 3600000;
@@ -39,7 +40,10 @@ module.exports = function(options) {
     try { return JSON.parse(storage.getItem(key)) || fallback; } catch (ignored) { return fallback; }
   }
   function save(key, value) {
-    try { storage.setItem(key, JSON.stringify(value)); } catch (ignored) {}
+    try {
+      var json = JSON.stringify(value);
+      if (key !== STATUS || storage.getItem(key) !== json) { storage.setItem(key, json); }
+    } catch (ignored) {}
   }
   function saveSettings(value) {
     try { storage.setItem(SETTINGS, JSON.stringify(value)); }
@@ -184,13 +188,8 @@ module.exports = function(options) {
         options.now() - record.fetchedAt >= maxAge) { return null; }
     try { return parse(record.body); } catch (ignored) { return null; }
   }
-  async function resourceRequest(key, url, ttl, maxAge, parse, force, budget) {
-    var saved = load(PREFIX + key, null);
+  async function resourceRequest(key, url, maxAge, parse, saved, previous, budget) {
     function parsed(record) { return parsedRecord(record, maxAge, parse); }
-    var previous = parsed(saved);
-    if (!force && previous && cacheFresh(saved, ttl)) {
-      return resourceResult(previous, saved);
-    }
     try {
       var conditional = previous && saved.requestUrl === url ? httpCache.conditionalHeaders(saved) : {};
       var reply = await httpJson(url, budget, conditional);
@@ -222,24 +221,21 @@ module.exports = function(options) {
       throw error;
     }
   }
-  function resource(key, url, ttl, maxAge, parse, force, budget) {
+  function resource(key, url, ttl, maxAge, parse, force, budget, beforeFetch) {
     // A force refresh may join a real network request, but must not join a
     // same-turn promise whose only work was returning a cached snapshot.
-    if (!force) {
-      var saved = load(PREFIX + key, null);
-      var value = parsedRecord(saved, maxAge, parse);
-      if (value && cacheFresh(saved, ttl)) { return Promise.resolve(resourceResult(value, saved)); }
-    }
+    var saved = load(PREFIX + key, null);
+    var value = parsedRecord(saved, maxAge, parse);
+    if (!force && value && cacheFresh(saved, ttl)) { return Promise.resolve(resourceResult(value, saved)); }
     if (inFlight[key]) {
       // Another request may have started this fetch later with a longer budget.
       // Its useful work can continue, but this caller must still reply on time.
       return deadline(function(resolve, reject) { inFlight[key].then(resolve, reject); }, REQUEST_BUDGET, budget);
     }
-    if (!inFlight[key]) {
-      inFlight[key] = resourceRequest(key, url, ttl, maxAge, parse, force, budget).then(function(result) {
-        delete inFlight[key]; return result;
-      }, function(error) { delete inFlight[key]; throw error; });
-    }
+    if (value && beforeFetch) { beforeFetch(value, Math.floor(saved.fetchedAt / 1000)); }
+    inFlight[key] = resourceRequest(key, url, maxAge, parse, saved, value, budget).then(function(result) {
+      delete inFlight[key]; return result;
+    }, function(error) { delete inFlight[key]; throw error; });
     return inFlight[key];
   }
   async function observation(station, force, budget, selection) {
@@ -334,18 +330,14 @@ module.exports = function(options) {
     }
     var appUVPromise = appResource('uv', parseAppUV, uvSource === 'chmu');
     var appForecastPromise = appResource('place', parseAppWeather, appData);
-    // Some hours that were future/current in the last downloaded run are now
-    // past. Retain them before a new run replaces the raw response cache.
-    var previousForecast = load(PREFIX + 'forecast.' + point.point.id, null);
-    var previousModel = parsedRecord(previousForecast, MAX_FORECAST_AGE, function(body) {
-      return model.parseForecast(body, options.now());
-    });
-    if (previousModel) {
-      forecastHistory.merge(point.point, previousModel, Math.floor(previousForecast.fetchedAt / 1000));
-    }
     var forecastPromise = resource('forecast.' + point.point.id, API + 'graf.meteogram/' +
       encodeURIComponent(point.point.id), REFRESH, MAX_FORECAST_AGE,
-      function(body) { return model.parseForecast(body, options.now()); }, force, budget);
+      function(body) { return model.parseForecast(body, options.now()); }, force, budget,
+      function(previous, fetchedAt) {
+        // The last run may now own elapsed hours that a new run will omit.
+        // Seed it only before a real replacement, not on a warm cache read.
+        forecastHistory.merge(point.point, previous, fetchedAt);
+      });
     // Start both requests together. Prefer a lowland station for a lowland
     // location rather than choosing a nearby mountain station by distance alone.
     var nearby = eligible[0] || null;
@@ -550,7 +542,10 @@ module.exports = function(options) {
     if (!instances.length) {
       throw errors[0] || {code:'PLUGIN_UNAVAILABLE', message:'No supported Czech location or usable ČHMÚ weather'};
     }
-    var expires = options.now() + REFRESH;
+    // Scalar precipitation/UV, daily forecasts and retained history are
+    // Prague-day values. Do not lease yesterday's scalars across midnight.
+    var now = options.now();
+    var expires = Math.min(now + REFRESH, envelope.nextPragueMidnightMs(now));
     instances.forEach(function(instance) {
       var p = instance.properties;
       if (p.observed_at) {
@@ -569,7 +564,7 @@ module.exports = function(options) {
       if (p.app_forecast_updated_at) { expires = Math.min(expires, p.app_forecast_updated_at.timestamp.value * 1000 + MAX_FORECAST_AGE); }
       if (p.uv_updated_at) { expires = Math.min(expires, p.uv_updated_at.timestamp.value * 1000 + 7 * 86400000); }
     });
-    return {validUntilMs:Math.max(options.now() + 1000, expires), instances:instances};
+    return {validUntilMs:Math.max(now + 1000, expires), instances:instances};
   }
   function state() {
     var selected = settings();
@@ -593,32 +588,31 @@ module.exports = function(options) {
     }
     var s = settings();
     var changed = (s.stations[locationId] || '') !== stationId;
-    var previousRevision = s.revision;
-    if (changed) { s.revision++; }
+    if (!changed) { return state(); }
+    var previousRevision = s.revision++;
     if (stationId) { s.stations[locationId] = stationId; } else { delete s.stations[locationId]; }
     // A failed settings write must not claim success or discard diagnostics
     // for the still-active configuration. Weather caches remain best-effort.
     saveSettings(s);
-    if (changed) {
-      var diagnostics = load(STATUS, {});
-      delete diagnostics[locationId];
-      Object.keys(diagnostics).forEach(function(id) {
-        if (diagnostics[id] && (diagnostics[id].settingsRevision || 0) === previousRevision) {
-          diagnostics[id].settingsRevision = s.revision;
-        } else { delete diagnostics[id]; }
-      });
-      save(STATUS, diagnostics);
-    }
+    var diagnostics = load(STATUS, {});
+    delete diagnostics[locationId];
+    Object.keys(diagnostics).forEach(function(id) {
+      if (diagnostics[id] && (diagnostics[id].settingsRevision || 0) === previousRevision) {
+        diagnostics[id].settingsRevision = s.revision;
+      } else { delete diagnostics[id]; }
+    });
+    save(STATUS, diagnostics);
     return state();
   }
   function setCompleteWeather(enabled) {
     if (typeof enabled !== 'boolean') { throw {code:'INVALID_ARGS', message:'Choose whether complete weather data is enabled'}; }
     var s = settings();
     var changed = s.completeWeather !== enabled;
-    if (changed) { s.revision++; }
+    if (!changed) { return state(); }
+    s.revision++;
     s.completeWeather = enabled;
     saveSettings(s);
-    if (changed) { save(STATUS, {}); }
+    save(STATUS, {});
     return state();
   }
   function setAppData(enabled) {
@@ -626,10 +620,11 @@ module.exports = function(options) {
     if (PUBLIC_BUILD && enabled) { throw {code:'INVALID_ARGS', message:'ČHMÚ app-service features are unavailable in the public build.'}; }
     var s = settings();
     var changed = s.appData !== enabled;
-    if (changed) { s.revision++; }
+    if (!changed) { return state(); }
+    s.revision++;
     s.appData = enabled;
     saveSettings(s);
-    if (changed) { save(STATUS, {}); }
+    save(STATUS, {});
     return state();
   }
   function setUVSource(source) {
@@ -637,11 +632,12 @@ module.exports = function(options) {
     if (PUBLIC_BUILD && source === 'chmu') { throw {code:'INVALID_ARGS', message:'ČHMÚ app-service features are unavailable in the public build.'}; }
     var s = settings();
     var changed = s.uvSource !== source;
-    if (changed) { s.revision++; }
+    if (!changed) { return state(); }
+    s.revision++;
     s.uvSource = source;
     saveSettings(s);
-    if (changed) { save(STATUS, {}); }
+    save(STATUS, {});
     return state();
   }
-  return {getWeather:getWeather, state:state, setStation:setStation, setCompleteWeather:setCompleteWeather, setAppData:setAppData, setUVSource:setUVSource};
+  return {getWeather:getWeather, state:state, settingsRevision:function() { return settings().revision; }, setStation:setStation, setCompleteWeather:setCompleteWeather, setAppData:setAppData, setUVSource:setUVSource};
 };

@@ -124,7 +124,10 @@ function createHistory(options) {
     return records;
   }
   function save(records) {
-    try { storage.setItem(KEY, JSON.stringify({version:1, records:records.slice(-MAX_POINTS)})); } catch (ignored) {}
+    try {
+      var text = JSON.stringify({version:1, records:records.slice(-MAX_POINTS)});
+      if (storage.getItem(KEY) !== text) { storage.setItem(KEY, text); }
+    } catch (ignored) {}
   }
   function merge(point, forecast, fetchedAt, policy) {
     var hours = forecast && Array.isArray(forecast.hours) ? forecast.hours : [];

@@ -22,6 +22,7 @@ const bundle = process.env.CHMU_PLUGIN_SCRIPT
   : esbuild.buildSync({absWorkingDir:ROOT, entryPoints:['src/plugin/index.js'],
     bundle:true, format:'iife', platform:'neutral', mainFields:['main','module'],
     target:'es2020', write:false}).outputFiles[0].text;
+const publicArtifact = !!process.env.CHMU_PUBLIC_TEST;
 const NOW = Date.parse('2026-10-31T08:00:00Z');
 const HOUR = 3600000;
 const REQUEST = {category:'weather', item:'location'};
@@ -48,7 +49,7 @@ function supplement() {
       wind_speed_10m:'m/s',wind_direction_10m:'°'},
     hourly:{time:Array.from({length:168},(_,i)=>start+i*3600),
       temperature_2m:Array(168).fill(12),relative_humidity_2m:Array(168).fill(60),
-      precipitation_probability:Array(168).fill(42),precipitation:Array(168).fill(0),
+      precipitation_probability:Array.from({length:168},(_,i)=>(i*7)%101),precipitation:Array(168).fill(0),
       weather_code:Array(168).fill(0),wind_speed_10m:Array(168).fill(3),
       wind_direction_10m:Array(168).fill(180)},
     daily_units:{time:'unixtime',temperature_2m_max:'°C',temperature_2m_min:'°C',
@@ -71,15 +72,17 @@ function runtime(options={}) {
   const timerCalls = [];
   const urls = [];
   const refreshes = [];
+  const writes = [];
+  const storageReads = [];
   const subscriptions = [];
   const values = new Map();
   const secure = new Map();
   if (!options.defaults) values.set('chmu.settings.v1',JSON.stringify({
     stations:{},appData:false,completeWeather:false,uvSource:'off',revision:0}));
-  const localStorage = {getItem:key=>values.get(key)??null,
+  const localStorage = {getItem:key=>{storageReads.push(key);return values.get(key)??null;},
     setItem:(key,value)=>{
       if (options.failSettings && key==='chmu.settings.v1') throw Error('Internal storage failure');
-      values.set(key,value);
+      writes.push(key);values.set(key,value);
     },removeItem:key=>values.delete(key)};
   class Clock extends Date {
     constructor(...args) { super(...(args.length?args:[now])); }
@@ -166,7 +169,7 @@ function runtime(options={}) {
     assert.equal(timerCalls.length,0);
     return result;
   }
-  return {read,readRaw,configure,urls,values,secure,refreshes,subscriptions,timerCalls,
+  return {read,readRaw,configure,urls,values,secure,refreshes,subscriptions,timerCalls,writes,storageReads,
     gpsCalls:()=>gpsCalls,secureWrites:()=>secureWrites,clock:value=>{now=value;}};
 }
 
@@ -203,7 +206,7 @@ test('Restricted bundled plugin reads saved ČHMÚ observations without invoking
   for (const name of Object.keys(p)) assert.ok(manifest.plugin.sources[0].properties[name],name);
 });
 
-test('Restricted bundled plugin supplies default app UV, local daily forecasts and supplement',async()=>{
+test('Restricted bundled plugin supplies default app UV, local daily forecasts and supplement',{skip:publicArtifact},async()=>{
   const host=runtime({defaults:true});
   const p=await host.read();
   assert.equal(p.temperature.numericValue.value,6.8);
@@ -221,7 +224,7 @@ test('Restricted bundled plugin supplies default app UV, local daily forecasts a
   assert.ok(!JSON.stringify(state).includes('restricted-access'));
 });
 
-test('Restricted bundled plugin retains public ČHMÚ weather when both optional services fail',async()=>{
+test('Restricted bundled plugin retains public ČHMÚ weather when both optional services fail',{skip:publicArtifact},async()=>{
   const host=runtime({defaults:true,optionalFailure:true});
   const p=await host.read();
   assert.equal(p.temperature.numericValue.value,6.8);
@@ -294,4 +297,81 @@ test('Restricted bundled plugin rejects completed HTTP past its six-second deadl
   assert.ok(![...host.values.keys()].some(key=>/^chmu\.cache\.v1\.(?:forecast|climate|bulk)\./.test(key)),
     'Late HTTP results must not enter the weather cache');
   assert.equal(host.timerCalls.length,0);
+});
+
+test('Repeated reads and unchanged settings do not rewrite the snapshot or trigger refresh',async()=>{
+  const host=runtime();
+  await host.read();
+  host.writes.length=0;
+  await host.read();
+  await host.configure({type:'setCompleteWeather',enabled:false});
+  await host.configure({type:'setAppData',enabled:false});
+  await host.configure({type:'setUVSource',source:'off'});
+  await host.configure({type:'setStation',locationId:'saved-cb',stationId:''});
+  assert.deepEqual(host.writes,[]);
+  assert.deepEqual(host.refreshes,[]);
+  await host.configure({type:'setCompleteWeather',enabled:true});
+  assert.deepEqual(host.refreshes,[['weather/location']]);
+});
+
+test('Hourly rain retains end timestamps, zero and cached body age, with exactly one consumer shift',async()=>{
+  const host=runtime();
+  await host.configure({type:'setCompleteWeather',enabled:true});
+  host.clock(NOW+10*60*1000);
+  const exact=await host.readRaw();
+  assert.equal(exact.error,undefined);
+  const props=exact.data.instances[0].properties;
+  const rain=props.hourly_precipitation.series;
+  assert.equal(rain.start,(NOW-9*HOUR)/1000);
+  assert.equal(rain.stepSec,3600);
+  assert.equal(rain.numericValue.values[0],0);
+  assert.equal(rain.numericValue.values[9],63,'the value at 08:00 ends the previous hour');
+  assert.equal(rain.numericValue.values[10],70,'09:00 labels precipitation in 08:00–09:00');
+  for (const consumer of (process.env.XOCE_HOURLY_RAIN_MODULES||'').split(path.delimiter).filter(Boolean)) {
+    const {pack}=require(path.resolve(consumer));
+    const input={...exact.data,pluginUuid:manifest.uuid};
+    const frame=Buffer.from(pack(input,0,(NOW+10*60*1000)/1000));
+    assert.equal(frame.readUInt32LE(1),NOW/1000);
+    assert.deepEqual([...frame.subarray(9,12)],[70,77,84],consumer);
+    const stock=Buffer.from(pack({...input,pluginUuid:'other'},0,(NOW+10*60*1000)/1000));
+    assert.deepEqual([...stock.subarray(9,12)],[63,70,77],consumer);
+  }
+  const supplementRequests=()=>host.urls.filter(url=>url.includes('api.open-meteo.com')).length;
+  assert.equal(supplementRequests(),1);
+  host.clock(NOW+20*60*1000);
+  const cached=await host.read();
+  assert.equal(supplementRequests(),1);
+  assert.deepEqual(cached.hourly_precipitation,props.hourly_precipitation);
+  assert.deepEqual(cached.supplemental_updated_at,props.supplemental_updated_at);
+  assert.equal(cached.precipitation.numericValue.value,42,'daily probability is independent');
+  await host.configure({type:'setCompleteWeather',enabled:false});
+  assert.equal((await host.read()).hourly_precipitation,undefined);
+});
+
+test('Forecast-only output ends at Prague midnight rather than leasing yesterday’s scalars',async()=>{
+  const host=runtime();
+  await host.configure({type:'setCompleteWeather',enabled:true});
+  // The canned forecast covers the next local midnight; the station sample is old.
+  host.clock(Date.parse('2026-10-31T22:50:00Z'));
+  const result=await host.readRaw();
+  assert.equal(result.error,undefined);
+  assert.equal(result.data.instances[0].properties.observed_at,undefined);
+  assert.equal(result.data.validUntilMs,Date.parse('2026-10-31T23:00:00Z'));
+  host.clock(Date.parse('2026-10-31T23:01:00Z'));
+  const tomorrow=await host.readRaw();
+  assert.equal(tomorrow.error,undefined);
+  assert.equal(tomorrow.data.instances[0].properties.hourly_temperature.series.start,Date.parse('2026-10-31T23:00:00Z')/1000);
+});
+
+test('A warm ALADIN cache hit reads one body and merges retained history only once',async()=>{
+  const host=runtime();
+  const first=await host.read();
+  const initialCalls=host.urls.length;
+  host.storageReads.length=0;
+  const repeated=await host.read();
+  assert.deepEqual(repeated,first);
+  assert.equal(host.urls.length,initialCalls);
+  assert.equal(host.storageReads.filter(key=>key==='chmu.cache.v1.forecast.75').length,1);
+  // A merge reloads the history, then compares its bytes before persisting.
+  assert.equal(host.storageReads.filter(key=>key==='chmu.forecast-history.v1').length,2);
 });

@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const {test} = require('node:test');
-const {buildInstance} = require('../src/lib/envelope');
+const {buildInstance,nextPragueMidnightMs} = require('../src/lib/envelope');
 const {apparentTemperature} = require('../src/lib/apparent');
 
 const NOW = Date.parse('2026-10-31T07:48:00Z');
@@ -834,4 +834,11 @@ test('Invalid coordinates or missing current data produce no instance', () => {
   assert.equal(buildInstance(options({place: Object.assign({}, PLACE, {longitude: 181})})), null);
   assert.equal(buildInstance(options({place: Object.assign({}, PLACE, {id: ''})})), null);
   assert.equal(buildInstance(options({observation: null, forecast: {hours: []}})), null);
+});
+
+test('Next Prague midnight respects short spring and long autumn days',()=>{
+  const springMidnight=Date.parse('2026-03-28T23:00:00Z');
+  const autumnMidnight=Date.parse('2026-10-24T22:00:00Z');
+  assert.equal(nextPragueMidnightMs(springMidnight)-springMidnight,23*3600000);
+  assert.equal(nextPragueMidnightMs(autumnMidnight)-autumnMidnight,25*3600000);
 });

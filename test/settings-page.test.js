@@ -7,7 +7,7 @@ const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const {JSDOM} = require('jsdom');
-const html = fs.readFileSync(path.join(__dirname,'../src/config.html'),'utf8')
+const html = fs.readFileSync(process.env.CHMU_CONFIG_PAGE||path.join(__dirname,'../src/config.html'),'utf8')
   .replace('__CHMU_BUILD_VARIANT__','public');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -34,6 +34,8 @@ async function page(t,language='en-GB',initial=fixture()) {
   const dom = new JSDOM(html,{runScripts:'outside-only',url:'https://settings-preview.invalid/'});
   t.after(()=>dom.window.close());
   const window=dom.window, pending=[], sent=[];
+  const fixtureClock=Date.now();
+  window.Date.now=()=>fixtureClock;
   Object.defineProperty(window.navigator,'language',{value:language,configurable:true});
   window.fetch=()=>{throw Error('Network is forbidden in settings DOM tests');};
   let ready;
@@ -120,3 +122,89 @@ for (const language of ['en-GB','cs-CZ']) {
     assert.deepEqual(p.sent.map(message=>message.type),['getState'],'Displaying the dependency must not change settings');
   });
 }
+
+test('expanded source diagnostics stay open after refresh',async t=>{
+  const p=await page(t,'en-GB'),d=p.document;
+  d.querySelector('.source-details').open=true;
+  const refresh=d.getElementById('refresh');
+  refresh.focus();refresh.click();await tick();
+  const refreshed=copy(p.initial);refreshed.locations[0].temperature='8°C';
+  p.pending.shift().resolve(refreshed);await tick();await tick();
+  assert.equal(d.querySelector('.reading').textContent,'8°C');
+  assert.equal(d.querySelector('.source-details').open,true);
+  assert.equal(d.activeElement,refresh);
+});
+
+for(const [locale,active,noFresh] of [
+  ['en-GB','Active station: Praha-Libuš','No fresh measurement from nearby stations.'],
+  ['cs-CZ','Použitá stanice: Praha-Libuš','Z okolních stanic není k dispozici čerstvé měření.']
+]) {
+  test(locale+': Automatic tells you which station supplied the reading, not only which is nearby',async t=>{
+    const f=fixture();f.settings.stations={};
+    const p=await page(t,locale,f),d=p.document;
+    const select=d.querySelector('select[data-location-id="praha"]');
+    assert.equal(select.value,'');
+    const station=d.querySelector('.station-active');
+    assert.ok(station);
+    assert.ok(station.textContent.includes(active));
+    assert.ok(select.getAttribute('aria-describedby').split(' ').includes(station.id));
+    d.getElementById('refresh').click();await tick();
+    const forecast=copy(f);Object.assign(forecast.locations[0],{isForecast:true,temperature:'~4°C',observedAt:null});
+    p.pending.shift().resolve(forecast);await tick();await tick();
+    assert.equal(d.querySelector('.station-active').textContent,noFresh);
+  });
+}
+
+test('identical weather refresh keeps city controls and details in place',async t=>{
+  const p=await page(t),d=p.document,refresh=d.getElementById('refresh');
+  const list=d.getElementById('locations'),card=list.firstElementChild,select=card.querySelector('select');
+  const mutations=[];
+  const trace=new p.window.MutationObserver(items=>mutations.push(...items));
+  trace.observe(list,{childList:true});
+  card.querySelector('details').open=true;
+  refresh.click();await tick();
+  p.pending.shift().resolve(copy(p.initial));await tick();await tick();
+  assert.equal(list.firstElementChild,card);
+  assert.equal(card.querySelector('select'),select);
+  assert.equal(card.querySelector('details').open,true);
+  assert.deepEqual(mutations,[]);
+  assert.equal(refresh.disabled,false);
+  assert.equal(select.disabled,false);
+  assert.deepEqual(p.sent.map(message=>message.type),['getState','refresh']);
+  trace.disconnect();
+});
+
+test('same snapshot rerenders if the measurement has crossed into saved status',async t=>{
+  const p=await page(t),d=p.document,clock=p.window.Date.now();
+  p.window.Date.now=()=>clock+3600*1000;
+  d.getElementById('refresh').click();await tick();
+  p.pending.shift().resolve(copy(p.initial));await tick();await tick();
+  assert.equal(d.querySelector('.location .badge').textContent,'Saved measurement');
+});
+
+test('Refresh completion does not steal focus from another live control',async t=>{
+  const p=await page(t),d=p.document,refresh=d.getElementById('refresh');
+  const help=d.querySelector('.watch-help > summary');
+  refresh.focus();refresh.click();await tick();
+  help.focus();
+  assert.equal(d.activeElement,help);
+  const updated=copy(p.initial);updated.locations[0].temperature='8°C';
+  p.pending.shift().resolve(updated);await tick();await tick();
+  assert.equal(d.querySelector('.reading').textContent,'8°C');
+  assert.equal(d.activeElement,help);
+  assert.deepEqual(p.sent.map(message=>message.type),['getState','refresh']);
+});
+
+test('Refresh restores focus to the same city’s source details if that summary was rebuilt',async t=>{
+  const p=await page(t),d=p.document,refresh=d.getElementById('refresh');
+  const old=d.querySelector('.source-details > summary');
+  refresh.focus();refresh.click();await tick();
+  old.parentElement.open=true;old.focus();
+  assert.equal(d.activeElement,old);
+  const updated=copy(p.initial);updated.locations[0].temperature='8°C';
+  p.pending.shift().resolve(updated);await tick();await tick();
+  const summary=d.querySelector('.source-details > summary');
+  assert.notEqual(summary,old);
+  assert.equal(summary.parentElement.open,true);
+  assert.equal(d.activeElement,summary);
+});

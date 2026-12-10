@@ -418,12 +418,21 @@ Open-Meteo is selected (the public default), or in the personal build as the
 enabled fallback for unavailable ČHMÚ UV.
 UV Off suppresses it. It is not an instantaneous UV reading. `precipitation_probability` supplies actual
 hourly probabilities, and `precipitation_probability_max` supplies the daily
-values. The scalar `precipitation` property is today's daily probability.
+values. The [hourly probability](https://open-meteo.com/en/docs) is labeled by
+the end of the preceding hour. The published ČHMÚ `hourly_precipitation`
+series retains the feed timestamp, so a reader that displays interval starts
+should subtract one hour exactly once. Dynamic and Halftone already do this
+for ČHMÚ's plugin UUID; do not shift these values server-side. Temperature,
+daily probabilities, and other providers' timestamps are not shifted here.
+The scalar `precipitation` property is today's daily probability.
 Rainfall amounts in millimetres are never converted into percentages.
 WMO weather codes are mapped following [Open-Meteo's variable documentation](https://open-meteo.com/en/docs#weathervariables).
 
 Supplemental snapshots normally reuse a 30-minute last-check window and expire
-six hours after the original body download, even after a 304 revalidation. When the setting is off, they are neither requested nor used from
+six hours after the original body download, even after a 304 revalidation. The
+output lease also ends at Prague midnight to keep yesterday's scalar rain/UV
+from appearing under today's date. When the setting is off, supplemental
+snapshots are neither requested nor used from
 cache. Disabling does not retract previously delivered data from consumers.
 Source and download timestamps are exposed to direct plugin consumers; mixed
 output is not attributed entirely to ČHMÚ. Cached response bodies can include

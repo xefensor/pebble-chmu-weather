@@ -18,22 +18,15 @@ Pebble.registerSourceHandler(async function(request, respond) {
 Pebble.registerConfigHandler(async function(message, respond) {
   try {
     if (message.type === 'getState') { respond(client.state()); }
-    else if (message.type === 'setStation') {
-      var state = client.setStation(message.locationId, message.stationId);
-      Pebble.refreshSources(['weather/location']);
-      respond(state);
-    } else if (message.type === 'setCompleteWeather') {
-      var updated = client.setCompleteWeather(message.enabled);
-      Pebble.refreshSources(['weather/location']);
+    else if (message.type === 'setStation' || message.type === 'setCompleteWeather' ||
+        message.type === 'setAppData' || message.type === 'setUVSource') {
+      var revision = client.settingsRevision();
+      var updated;
+      if (message.type === 'setStation') { updated = client.setStation(message.locationId, message.stationId); }
+      else if (message.type === 'setUVSource') { updated = client.setUVSource(message.source); }
+      else { updated = client[message.type](message.enabled); }
+      if (updated.settings.revision !== revision) { Pebble.refreshSources(['weather/location']); }
       respond(updated);
-    } else if (message.type === 'setAppData') {
-      var appState = client.setAppData(message.enabled);
-      Pebble.refreshSources(['weather/location']);
-      respond(appState);
-    } else if (message.type === 'setUVSource') {
-      var uvState = client.setUVSource(message.source);
-      Pebble.refreshSources(['weather/location']);
-      respond(uvState);
     } else if (message.type === 'refresh') {
       try { await client.getWeather({category:'weather', item:'location'}, true); }
       catch (error) {

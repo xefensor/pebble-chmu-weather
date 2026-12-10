@@ -7,7 +7,7 @@ function unpack(file){return JSON.parse(cp.execFileSync('python3',['-c','import 
 const provider=unpack(options.provider),manifest=JSON.parse(provider['appinfo.json']);
 assert.equal(manifest.uuid,'00866104-6ce5-4ae3-952f-9800f437442c');assert.doesNotMatch(provider['plugin.js'],/chmu\.rails\.cz|chmu\.app\.auth\.v1/);
 assert.ok(manifest.plugin.sources.some(s=>s.category==='weather'&&s.items.includes('location')));
-const allowed=manifest.usesPermissions.find(p=>p.name==='Internet').parameters.domains;
+const allowed=manifest.usesPermissions.filter(p=>p.name==='Internet').flatMap(p=>p.parameters.domains);
 assert.deepEqual([...allowed].sort(),['api.open-meteo.com','data-provider.chmi.cz','opendata.chmi.cz']);
 const initial=Date.parse('2026-10-31T08:00:00Z');
 function providerHost(spec){

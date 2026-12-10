@@ -52,6 +52,8 @@ function dayParts(today, days) {
   var date = new Date(Date.UTC(today[0], today[1], today[2] + days));
   return [date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()];
 }
+function nextPragueMidnightMs(now) { return midnight(dayParts(localDate(now), 1)) * 1000; }
+
 function dateKey(parts) {
   return parts[0] + '-' + ('0' + (parts[1] + 1)).slice(-2) + '-' + ('0' + parts[2]).slice(-2);
 }
@@ -414,6 +416,9 @@ function buildInstance(options) {
     })};
   }
   properties.hourly_condition = over(start, HOUR, hourlyCondition);
+  // Open-Meteo labels a probability by the END of the preceding hour.
+  // Keep the published ČHMÚ wire timestamps: XOCE consumers use this
+  // plugin's UUID to map each end timestamp to a start exactly once.
   if (hourlyProbability.some(function(value) { return value !== null; })) {
     properties.hourly_precipitation = over(start, HOUR, {numericValue: {values: hourlyProbability, unit: '%', min: 0, max: 100},
       shortText: {values: hourlyProbability.map(function(value) { return value === null ? null : Math.round(value) + '%'; })}});
@@ -558,4 +563,4 @@ function buildInstance(options) {
   return {instanceId: place.id, properties: properties};
 }
 
-module.exports = {buildInstance: buildInstance};
+module.exports = {buildInstance: buildInstance, nextPragueMidnightMs:nextPragueMidnightMs};
