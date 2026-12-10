@@ -1,0 +1,3 @@
+35085bb1743e0a0f2edd007ea0a70e257f6225e332cdea993c4e2ecf83f642f2  CHMU-Weather-1.0.5-source.zip
+9dfaef0d671455c0e1f32cd6ffeb680dcb7abc13e1802e3de8309d47b8165703  CHMU-Weather-1.0.5-store-package.zip
+5b9abe69dcf72987856404dc00012b55c042a798a5456e5fa7a2dc962b689d39  CHMU-Weather-1.0.5.pbw

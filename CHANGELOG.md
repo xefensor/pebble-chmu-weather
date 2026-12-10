@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5
+
+- Weather settings now show which station Automatic is using, or say when no fresh station reading is available.
+- Refreshing weather keeps source details open and preserves keyboard focus.
+- Repeating an unchanged setting no longer triggers another refresh. Yesterday’s daily values expire at midnight in Prague.
+
 ## 1.0.4
 
 - Clearer distinction between saving settings and refreshing weather.

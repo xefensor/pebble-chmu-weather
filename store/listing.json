@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "ČHMÚ Weather",
   "author": "Xef",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "uuid": "00866104-6ce5-4ae3-952f-9800f437442c",
   "type": "plugin",
   "category": "weather",
@@ -17,11 +17,13 @@
     "icon-small-80.png",
     "icon-large-144.png"
   ],
-  "publication_status": "published",
+  "publication_status": "preparation",
   "store_submission_allowed": false,
   "publication_rule_url": "https://developer.repebble.com/guides/plugins/publishing-plugins/",
-  "publication_rule_checked_on": "2026-11-14",
-  "remaining_publication_gates": [],
+  "publication_rule_checked_on": "2026-12-10",
+  "remaining_publication_gates": [
+    "Verify exact package after GitHub and Pebble Store publication."
+  ],
   "artifact_stem": "CHMU-Weather",
   "additional_description_files": [
     "description-cs.txt"
@@ -33,7 +35,7 @@
     "test_coverage": "Physical watch/phone results are not claimed; see the current release review for actual evidence."
   },
   "icon_tintable": true,
-  "store_submission_scope": "The checked public 1.0.4 release is published. Local tooling does not grant automatic submission permission; publication.json owns verified distribution status.",
+  "store_submission_scope": "Preparation kit for public 1.0.5; publication.json retains the last verified release until the update is live.",
   "publication_guidance_note": "The current publishing guide documents New Plugin dashboard submission and specifies no plugin screenshots. This refresh does not verify the account dashboard.",
   "website_url": "https://xefensor.github.io/xoce/projects/chmu-weather/",
   "additional_release_notes_files": [
