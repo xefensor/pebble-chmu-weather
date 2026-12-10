@@ -1,0 +1,37 @@
+name: Pebble OIDC read-only preflight
+on:
+  push:
+    branches:
+      - dot/pebble-oidc-preflight
+    paths:
+      - .github/workflows/pebble-oidc-preflight.yml
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == 'xefensor/pebble-chmu-weather' && github.ref == 'refs/heads/dot/pebble-oidc-preflight'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      id-token: write
+    steps:
+      - name: Check existing listing without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://appstore-api.repebble.com
+          token="$(curl --fail --silent --show-error --max-time 20 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$base" | jq -er '.value | select(type == "string" and length > 0)')"
+          echo "::add-mask::$token"
+          response="$(mktemp)"
+          trap 'rm -f -- "$response"' EXIT
+          status="$(curl --silent --show-error --max-time 20 -o "$response" -w '%{http_code}' -H "Authorization: Bearer $token" "$base/api/v1/developer/me")"
+          unset token
+          printf 'Pebble developer API HTTP status: %s\n' "$status"
+          if [[ "$status" != 200 ]]; then
+            echo "Pebble developer access was not verified."
+            exit 1
+          fi
+          if ! jq -e 'any(.apps[]?; (.app_uuid // "" | ascii_downcase) == "00866104-6ce5-4ae3-952f-9800f437442c")' "$response" >/dev/null; then
+            echo "The known ČHMÚ Weather listing was not returned."
+            exit 2
+          fi
+          echo "Pebble accepted GitHub OIDC and returned the existing ČHMÚ Weather listing."
