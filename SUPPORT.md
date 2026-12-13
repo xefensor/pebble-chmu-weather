@@ -2,7 +2,7 @@
 
 The current public release is **1.0.4**, available in
 [Pebble Store](https://apps.repebble.com/ef7111ffaeaf4593aaaa85ed) and
-[GitHub releases](https://github.com/xefensor/pebble-chmu-weather/releases/tag/v1.0.4).
+[GitHub releases](https://github.com/xefensor/pebble-chmu-weather/releases/tag/v1.0.5).
 Use the [setup guide](https://xefensor.github.io/xoce/docs/pebble/chmu-weather/)
 and the [README](README.md) for provider/location choices.
 

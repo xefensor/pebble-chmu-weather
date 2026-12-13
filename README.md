@@ -17,14 +17,14 @@ developer-operated server is needed.
 
 <a id="store-update-103"></a>
 
-## Current release · 1.0.4
+## Current release · 1.0.5
 
 **[Install from Pebble Store](https://apps.repebble.com/ef7111ffaeaf4593aaaa85ed)** ·
 [Setup guide](https://xefensor.github.io/xoce/docs/pebble/chmu-weather/) ·
-[GitHub release v1.0.4](https://github.com/xefensor/pebble-chmu-weather/releases/tag/v1.0.4) ·
+[GitHub release v1.0.5](https://github.com/xefensor/pebble-chmu-weather/releases/tag/v1.0.5) ·
 [Support](SUPPORT.md) · [Privacy](PRIVACY.md)
 
-Version 1.0.4 is published in Pebble Store and on GitHub. It improves settings
+Version 1.0.5 is published in Pebble Store and on GitHub. It refreshes station-data timing and avoids redundant refreshes. Earlier releases improved settings
 save/refresh feedback, station-change context and UV guidance while preserving
 the public UUID and provider behaviour. The [publication record](store/publication.json)
 identifies the checked public PBW; earlier releases and archives remain frozen.
@@ -41,12 +41,12 @@ weather rather than publishing Timer-style activities.
 ## Download and install
 
 Use the Store link above in the official Pebble phone app. For manual installation,
-download the matching public file from the **[v1.0.4 release](https://github.com/xefensor/pebble-chmu-weather/releases/tag/v1.0.4)**:
+download the matching public file from the **[v1.0.5 release](https://github.com/xefensor/pebble-chmu-weather/releases/tag/v1.0.5)**:
 
-[Public PBW](https://github.com/xefensor/pebble-chmu-weather/releases/download/v1.0.4/CHMU-Weather-1.0.4.pbw) ·
-[Source ZIP](https://github.com/xefensor/pebble-chmu-weather/releases/download/v1.0.4/CHMU-Weather-1.0.4-source.zip) ·
-[Store package](https://github.com/xefensor/pebble-chmu-weather/releases/download/v1.0.4/CHMU-Weather-1.0.4-store-package.zip) ·
-[SHA-256 checksums](https://github.com/xefensor/pebble-chmu-weather/releases/download/v1.0.4/SHA256SUMS.txt)
+[Public PBW](https://github.com/xefensor/pebble-chmu-weather/releases/download/v1.0.5/CHMU-Weather-1.0.5.pbw) ·
+[Source ZIP](https://github.com/xefensor/pebble-chmu-weather/releases/download/v1.0.5/CHMU-Weather-1.0.5-source.zip) ·
+[Store package](https://github.com/xefensor/pebble-chmu-weather/releases/download/v1.0.5/CHMU-Weather-1.0.5-store-package.zip) ·
+[SHA-256 checksums](https://github.com/xefensor/pebble-chmu-weather/releases/download/v1.0.5/SHA256SUMS.txt)
 
 Open the `.pbw` with Pebble. Source and Store ZIPs are development/submission
 materials, not installation files. This is the public plugin, not **ČHMÚ Weather
@@ -55,7 +55,7 @@ Personal**; there is no watch app to launch.
 [Current product and settings examples](https://xefensor.github.io/xoce/projects/chmu-weather/)
 identify their capture scope. The retained [English/light](docs/images/settings-en-light.png)
 and [Czech/dark](docs/images/settings-cs-dark.png) repository images are historical
-1.0.1 browser previews, not fresh 1.0.4 or physical-phone evidence.
+1.0.1 browser previews, not fresh 1.0.5 or physical-phone evidence.
 
 ## Compatibility
 
